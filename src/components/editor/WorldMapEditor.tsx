@@ -32,8 +32,8 @@ interface DragState {
   readonly pointerId: number;
 }
 
-const CANVAS_VB_W = 1600;
-const CANVAS_VB_H = 900;
+const CANVAS_VB_W = 800;
+const CANVAS_VB_H = 2000;
 const GRID_STEPS = Array.from({ length: 19 }, (_, idx) => (idx + 1) * 5);
 
 function cloneNodes(nodes: readonly WorldStageNode[]): WorldStageNode[] {
@@ -425,7 +425,7 @@ export function WorldMapEditor({
             )}
           </div>
 
-          {/* 方眼グリッドキャンバス */}
+          {/* 方眼グリッドキャンバス（本番ワールドマップと同一の 2:5 縦長比率） */}
           <div
             ref={canvasRef}
             onClick={() => {
@@ -433,7 +433,7 @@ export function WorldMapEditor({
                 setLinkSourceId(null);
               }
             }}
-            className="relative mt-4 aspect-[16/9] w-full select-none overflow-hidden rounded-xl border border-[#e2dfd5]/20 bg-[#081226]"
+            className="relative mx-auto mt-4 aspect-[2/5] w-full max-w-[420px] select-none overflow-hidden rounded-xl border border-[#e2dfd5]/20 bg-[#081226]"
           >
             {/* 方眼グリッド & 方向矢印付き接続線 SVG */}
             <svg
@@ -614,8 +614,8 @@ export function WorldMapEditor({
         </section>
       </div>
 
-      {/* 右カラム：選択ノード詳細 & worlds.ts 用コード出力 */}
-      <div className="flex flex-col gap-5 lg:col-span-5">
+      {/* 右カラム：選択ノード詳細 & worlds.ts 用コード出力（縦スクロールに追従） */}
+      <div className="flex flex-col gap-5 lg:sticky lg:top-6 lg:col-span-5 lg:self-start">
         <section className="rounded-xl border border-[#e2dfd5]/14 bg-[#0c172d]/80 p-5">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-xs font-semibold tracking-widest text-[#d8e0ef]">

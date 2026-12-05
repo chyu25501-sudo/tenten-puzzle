@@ -78,94 +78,96 @@ export function WorldMapView({ worlds, stages }: WorldMapViewProps) {
         className="pointer-events-none fixed inset-0 overflow-hidden"
       >
         <svg
-          viewBox="0 0 1200 800"
+          viewBox="0 0 800 1200"
           preserveAspectRatio="xMidYMid slice"
           className="h-full w-full text-[#e2dfd5]/[0.05]"
           fill="none"
         >
-          <circle cx="600" cy="420" r="280" stroke="currentColor" strokeWidth="0.8" />
+          <circle cx="400" cy="600" r="240" stroke="currentColor" strokeWidth="0.8" />
           <circle
-            cx="600"
-            cy="420"
-            r="430"
+            cx="400"
+            cy="600"
+            r="370"
             stroke="currentColor"
             strokeWidth="0.6"
             strokeDasharray="3 9"
           />
-          <line x1="80" y1="420" x2="1120" y2="420" stroke="currentColor" strokeWidth="0.5" />
-          <line x1="600" y1="40" x2="600" y2="760" stroke="currentColor" strokeWidth="0.5" />
+          <line x1="40" y1="600" x2="760" y2="600" stroke="currentColor" strokeWidth="0.5" />
+          <line x1="400" y1="60" x2="400" y2="1140" stroke="currentColor" strokeWidth="0.5" />
         </svg>
       </div>
 
-      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-4xl flex-col justify-between px-5 py-7 sm:px-8 sm:py-10">
-        <header className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-[10px] font-medium tracking-[0.34em] text-[#98a8c4]">
-              TENTEN PUZZLE
-            </p>
-            <h1 className="font-display mt-1 text-2xl font-normal tracking-[0.16em] text-[#f0ede4] sm:text-3xl">
-              {activeWorld.name}
-            </h1>
-          </div>
+      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-lg flex-col px-5 pb-16 pt-4 sm:px-6 sm:pt-6">
+        <header className="sticky top-0 z-20 -mx-5 border-b border-[#e2dfd5]/10 bg-[#122241]/85 px-5 py-4 backdrop-blur-md sm:-mx-6 sm:px-6">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-[10px] font-medium tracking-[0.34em] text-[#98a8c4]">
+                TENTEN PUZZLE
+              </p>
+              <h1 className="font-display mt-1 text-2xl font-normal tracking-[0.16em] text-[#f0ede4] sm:text-3xl">
+                {activeWorld.name}
+              </h1>
+            </div>
 
-          <div className="flex items-center gap-5">
-            {worlds.length > 1 && (
-              <nav
-                className="flex items-center gap-1"
-                role="tablist"
-                aria-label="ワールド選択"
-              >
-                {worlds.map((world) => {
-                  const isSelected = world.id === activeWorld.id;
-                  return (
-                    <button
-                      key={world.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isSelected}
-                      onClick={() => handleSelectWorld(world.id)}
-                      className={`font-display relative px-3 py-1.5 text-sm tracking-wider transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-[#d6bc84] ${
-                        isSelected
-                          ? 'text-[#f4efe3]'
-                          : 'text-[#8a94a6]/75 hover:text-[#e2dfd5]'
-                      }`}
-                    >
-                      <span>{world.name}</span>
-                      <span
-                        aria-hidden="true"
-                        className={`absolute bottom-0.5 left-2 right-2 h-[1.5px] transition-all duration-200 ${
+            <div className="flex items-center gap-5">
+              {worlds.length > 1 && (
+                <nav
+                  className="flex items-center gap-1"
+                  role="tablist"
+                  aria-label="ワールド選択"
+                >
+                  {worlds.map((world) => {
+                    const isSelected = world.id === activeWorld.id;
+                    return (
+                      <button
+                        key={world.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={isSelected}
+                        onClick={() => handleSelectWorld(world.id)}
+                        className={`font-display relative px-3 py-1.5 text-sm tracking-wider transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-[#d6bc84] ${
                           isSelected
-                            ? 'bg-[#d6bc84] opacity-100'
-                            : 'bg-transparent opacity-0'
+                            ? 'text-[#f4efe3]'
+                            : 'text-[#8a94a6]/75 hover:text-[#e2dfd5]'
                         }`}
-                      />
-                    </button>
-                  );
-                })}
-              </nav>
-            )}
+                      >
+                        <span>{world.name}</span>
+                        <span
+                          aria-hidden="true"
+                          className={`absolute bottom-0.5 left-2 right-2 h-[1.5px] transition-all duration-200 ${
+                            isSelected
+                              ? 'bg-[#d6bc84] opacity-100'
+                              : 'bg-transparent opacity-0'
+                          }`}
+                        />
+                      </button>
+                    );
+                  })}
+                </nav>
+              )}
 
-            <div
-              className="flex items-center gap-2 text-xs tabular-nums tracking-[0.2em] text-[#c8d4e8]"
-              aria-label={`クリア進捗 ${clearedInWorldCount} / ${activeWorld.nodes.length}`}
-            >
-              <span
-                aria-hidden="true"
-                className="h-1.5 w-1.5 rotate-45 bg-[#d6bc84]"
-              />
-              <span className="font-display text-sm text-[#f0ede4]">
-                {isLoaded ? clearedInWorldCount : 0}
-              </span>
-              <span className="text-[#8a94a6]">/</span>
-              <span className="font-display text-sm text-[#98a8c4]">
-                {activeWorld.nodes.length}
-              </span>
+              <div
+                className="flex items-center gap-2 text-xs tabular-nums tracking-[0.2em] text-[#c8d4e8]"
+                aria-label={`クリア進捗 ${clearedInWorldCount} / ${activeWorld.nodes.length}`}
+              >
+                <span
+                  aria-hidden="true"
+                  className="h-1.5 w-1.5 rotate-45 bg-[#d6bc84]"
+                />
+                <span className="font-display text-sm text-[#f0ede4]">
+                  {isLoaded ? clearedInWorldCount : 0}
+                </span>
+                <span className="text-[#8a94a6]">/</span>
+                <span className="font-display text-sm text-[#98a8c4]">
+                  {activeWorld.nodes.length}
+                </span>
+              </div>
             </div>
           </div>
         </header>
 
-        <main className="my-6 flex flex-1 items-center justify-center">
-          <div className="relative aspect-[16/11] w-full max-w-3xl sm:aspect-[16/9]">
+        <main className="mt-8 flex flex-1 justify-center">
+          <div className="relative aspect-[2/5] w-full max-w-[420px]">
             {/* 四隅の繊細な観測フレーム装飾 */}
             <span
               aria-hidden="true"
