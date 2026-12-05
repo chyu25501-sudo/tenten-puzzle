@@ -43,8 +43,8 @@ export interface StageDefinition {
   readonly id: string;
   /** 所属ワールドID（例: 'world-1'） */
   readonly worldId: string;
-  /** ワールド内での表示番号 */
-  readonly stageNumber: number;
+  /** ワールドマップ上に表示する番号・記号（例: 1, 'EX', '★'） */
+  readonly stageNumber: number | string;
   /** ステージタイトル */
   readonly title: string;
   /** 各対象ラインの目標合計値（基本は 10） */

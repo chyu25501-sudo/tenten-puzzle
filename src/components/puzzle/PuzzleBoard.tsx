@@ -36,7 +36,12 @@ export function PuzzleBoard({
   onMoveCellTile,
 }: PuzzleBoardProps) {
   const [dragOverKey, setDragOverKey] = useState<string | null>(null);
+  const rowCount = grid.length;
   const colCount = grid.reduce((max, row) => Math.max(max, row.length), 0);
+  const isCompactBoard = Math.max(rowCount, colCount) >= 5;
+  const cellSizeClass = isCompactBoard
+    ? 'h-13 w-13 sm:h-16 sm:w-16'
+    : 'h-16 w-16 sm:h-[4.75rem] sm:w-[4.75rem]';
 
   const handleDragOver = (event: DragEvent<HTMLButtonElement>, cellKey: string) => {
     event.preventDefault();
@@ -117,7 +122,7 @@ export function PuzzleBoard({
               return (
                 <div
                   key={cellKey}
-                  className="h-16 w-16 sm:h-[4.75rem] sm:w-[4.75rem]"
+                  className={cellSizeClass}
                   aria-hidden="true"
                 />
               );
@@ -134,7 +139,7 @@ export function PuzzleBoard({
                   role="gridcell"
                   aria-label={`固定数字 ${label}`}
                   style={clearDelayStyle}
-                  className={`font-display flex h-16 w-16 select-none items-center justify-center rounded-lg border font-normal tabular-nums tracking-wide transition-colors duration-500 sm:h-[4.75rem] sm:w-[4.75rem] ${
+                  className={`font-display flex select-none items-center justify-center rounded-lg border font-normal tabular-nums tracking-wide transition-colors duration-500 ${cellSizeClass} ${
                     isCleared
                       ? 'stone-cell-cleared border-[#e2cb96]/65 text-[#fbf4e2]'
                       : 'stone-cell border-[#e6e0d2]/24 text-[#f0ece2]'
@@ -154,8 +159,7 @@ export function PuzzleBoard({
             const isDragOver = dragOverKey === cellKey;
             const isTargetHint = selectedTileId !== null;
 
-            const baseCellClass =
-              'font-display relative flex h-16 w-16 select-none items-center justify-center rounded-lg tabular-nums tracking-wide transition-all duration-200 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#d6bc84] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f1d38] sm:h-[4.75rem] sm:w-[4.75rem]';
+            const baseCellClass = `font-display relative flex select-none items-center justify-center rounded-lg tabular-nums tracking-wide transition-all duration-200 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#d6bc84] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f1d38] ${cellSizeClass}`;
 
             let stateClass: string;
             if (placedLabel !== null) {

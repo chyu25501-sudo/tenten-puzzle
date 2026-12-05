@@ -1,13 +1,12 @@
 'use client';
 
 import { useEffect } from 'react';
-import { ArrowRight, RotateCcw, X } from 'lucide-react';
+import { Map as MapIcon, RotateCcw, X } from 'lucide-react';
 
 interface ClearModalProps {
   readonly isOpen: boolean;
   readonly stageLabel: string;
-  readonly hasNextStage: boolean;
-  readonly onNextStage: () => void;
+  readonly onBackToMap: () => void;
   readonly onReplay: () => void;
   readonly onClose: () => void;
 }
@@ -15,8 +14,7 @@ interface ClearModalProps {
 export function ClearModal({
   isOpen,
   stageLabel,
-  hasNextStage,
-  onNextStage,
+  onBackToMap,
   onReplay,
   onClose,
 }: ClearModalProps) {
@@ -125,16 +123,14 @@ export function ClearModal({
         <div className="hairline-divider mx-auto my-6 w-28" aria-hidden="true" />
 
         <div className="flex flex-col gap-2.5">
-          {hasNextStage && (
-            <button
-              type="button"
-              onClick={onNextStage}
-              className="ivory-tile inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#f5f0e4]/60 px-5 py-3 text-sm font-medium tracking-wider transition-all duration-200 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#d6bc84] focus-visible:ring-offset-2 focus-visible:ring-offset-[#101622]"
-            >
-              <span>次のステージへ</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={onBackToMap}
+            className="ivory-tile inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#f5f0e4]/60 px-5 py-3 text-sm font-medium tracking-wider transition-all duration-200 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#d6bc84] focus-visible:ring-offset-2 focus-visible:ring-offset-[#12203b]"
+          >
+            <MapIcon className="h-4 w-4" aria-hidden="true" />
+            <span>マップへ戻る</span>
+          </button>
 
           <button
             type="button"
