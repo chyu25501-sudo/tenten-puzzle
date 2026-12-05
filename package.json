@@ -4,11 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "validate:stages": "vitest run src/data/stages.verify.test.ts",
+    "build": "npm run validate:stages && next build",
     "start": "next start",
     "lint": "eslint .",
     "test": "vitest run",
-    "verify": "tsc --noEmit && eslint . && vitest run && next build"
+    "verify": "tsc --noEmit && eslint . && vitest run && npm run build"
   },
   "dependencies": {
     "lucide-react": "^0.511.0",

@@ -24,6 +24,27 @@ export {
   type TileInstance,
 } from './gameState';
 export { solvePuzzle, solveStage } from './solver';
+export { formatStageCode, parseTileNumbersInput } from './stageCodeFormatter';
+export {
+  formatUnsolvableStagesMessage,
+  verifyAllStages,
+  type StagesVerificationSummary,
+  type StageVerificationReport,
+} from './verifyStages';
+export {
+  buildWorldEdges,
+  getStageNodeStatus,
+  isStageUnlockedInWorlds,
+  type StageNodeStatus,
+  type WorldConnectionEdge,
+} from './worldProgress';
+export {
+  formatWorldCode,
+  snapPercent,
+  toggleUnlockEdge,
+  wouldCreateCycle,
+  type ToggleEdgeResult,
+} from './worldCodeFormatter';
 export {
   DEFAULT_TARGET_SUM,
   type CellCoord,
