@@ -13,7 +13,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ja">
-      <body className="min-h-screen bg-slate-50 text-slate-900 antialiased">
+      <body className="nocturne-canvas min-h-screen overflow-x-hidden antialiased selection:bg-[#d6bc84]/30 selection:text-[#f5f0e4]">
         {children}
       </body>
     </html>

@@ -1,1 +1,196 @@
 @import "tailwindcss";
+
+:root {
+  --bg-deep: #0f1d38;
+  --bg-mid: #16294b;
+  --ink-primary: #ece9e0;
+  --ink-muted: #98a8c4;
+  --stone-surface: #141418;
+  --stone-border: rgba(230, 224, 210, 0.24);
+  --ivory-surface: #ece6d8;
+  --ivory-surface-hover: #f5f0e4;
+  --ivory-ink: #141923;
+  --moon-gold: #d6bc84;
+  --moon-gold-soft: rgba(214, 188, 132, 0.28);
+  --font-display: "Baskerville", "Palatino Linotype", "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif;
+  --font-ui: "Yu Gothic UI", "Hiragino Kaku Gothic ProN", "Meiryo", system-ui, -apple-system, sans-serif;
+}
+
+html,
+body {
+  background-color: var(--bg-deep);
+  color: var(--ink-primary);
+  font-family: var(--font-ui);
+}
+
+/* 静かな藍色の夜空と微かな月光の環境光 */
+.nocturne-canvas {
+  background-color: var(--bg-deep);
+  background-image:
+    radial-gradient(ellipse 75% 55% at 50% -10%, rgba(124, 168, 232, 0.22), transparent 72%),
+    radial-gradient(ellipse 55% 45% at 85% 95%, rgba(214, 188, 132, 0.09), transparent 65%),
+    linear-gradient(180deg, #162a4d 0%, #0f1e3b 52%, #132444 100%);
+}
+
+/* 数字・見出し用の気品あるセリフ体 */
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* 石盤の窪み（使用済みスロット）の微細な内影 */
+.slot-recessed {
+  background: linear-gradient(180deg, rgba(8, 16, 33, 0.65) 0%, rgba(14, 27, 52, 0.48) 100%);
+  box-shadow:
+    inset 0 2px 6px rgba(4, 9, 20, 0.55),
+    0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* 盤面の空きマス（月光を受けた淡いフロスト面で背景・壁と明確に区別） */
+.slot-empty {
+  background: linear-gradient(
+    165deg,
+    rgba(216, 230, 252, 0.19) 0%,
+    rgba(164, 190, 232, 0.11) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 4px rgba(8, 15, 30, 0.22),
+    0 2px 8px rgba(6, 12, 26, 0.24);
+}
+
+.slot-empty-active {
+  background: linear-gradient(
+    165deg,
+    rgba(214, 188, 132, 0.28) 0%,
+    rgba(214, 188, 132, 0.15) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 228, 0.24),
+    0 0 18px rgba(214, 188, 132, 0.2);
+}
+
+/* 固定数字マス（藍色の背景と明確に差別化する引き締まった墨黒の黒曜石調） */
+.stone-cell {
+  background: linear-gradient(160deg, #1d1c20 0%, #111114 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 250, 240, 0.1),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.6),
+    0 6px 16px rgba(5, 10, 22, 0.45);
+}
+
+/* 象牙の駒（プレイヤーが扱う数字タイル） */
+.ivory-tile {
+  background: linear-gradient(165deg, #f4efe3 0%, #e5decb 100%);
+  color: var(--ivory-ink);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -2px 3px rgba(102, 88, 60, 0.18),
+    0 6px 16px rgba(0, 0, 0, 0.42);
+}
+
+.ivory-tile:hover {
+  background: linear-gradient(165deg, #faf6ec 0%, #ebe4d2 100%);
+}
+
+.ivory-tile-selected {
+  background: linear-gradient(165deg, #fdfaf2 0%, #efe6cf 100%);
+  color: var(--ivory-ink);
+  box-shadow:
+    0 0 0 1px rgba(214, 188, 132, 0.9),
+    0 0 22px rgba(214, 188, 132, 0.28),
+    0 10px 22px rgba(0, 0, 0, 0.48);
+}
+
+.ivory-tile-cleared {
+  background: linear-gradient(165deg, #faf4e2 0%, #ead9b0 100%);
+  color: #1a1610;
+  animation: clear-glow-ivory 2.6s ease-in-out infinite;
+}
+
+.stone-cell-cleared {
+  background: linear-gradient(160deg, #272529 0%, #17171b 100%);
+  animation: clear-glow-stone 2.6s ease-in-out infinite;
+}
+
+/* 両端が溶ける繊細なヘアライン */
+.hairline-divider {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(226, 223, 213, 0.18) 20%,
+    rgba(214, 188, 132, 0.32) 50%,
+    rgba(226, 223, 213, 0.18) 80%,
+    transparent 100%
+  );
+}
+
+@keyframes modal-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-modal-reveal {
+  animation: modal-reveal 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes gentle-mismatch {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-3px);
+  }
+  75% {
+    transform: translateX(3px);
+  }
+}
+
+.animate-gentle-mismatch {
+  animation: gentle-mismatch 320ms ease-in-out;
+}
+
+@keyframes clear-glow-ivory {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.92),
+      0 0 14px rgba(214, 188, 132, 0.22),
+      0 6px 16px rgba(5, 10, 22, 0.38);
+    filter: brightness(1);
+  }
+  50% {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.98),
+      0 0 28px rgba(235, 211, 152, 0.48),
+      0 0 46px rgba(214, 188, 132, 0.2),
+      0 6px 18px rgba(5, 10, 22, 0.35);
+    filter: brightness(1.06);
+  }
+}
+
+@keyframes clear-glow-stone {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 248, 228, 0.16),
+      inset 0 0 8px rgba(214, 188, 132, 0.1),
+      0 0 12px rgba(214, 188, 132, 0.16),
+      0 6px 16px rgba(5, 10, 22, 0.45);
+  }
+  50% {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 248, 228, 0.32),
+      inset 0 0 16px rgba(235, 211, 152, 0.24),
+      0 0 24px rgba(226, 200, 140, 0.36),
+      0 0 40px rgba(214, 188, 132, 0.15),
+      0 6px 18px rgba(5, 10, 22, 0.4);
+  }
+}

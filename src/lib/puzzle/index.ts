@@ -11,6 +11,18 @@ export {
   toCellKey,
 } from './cells';
 export { extractSegments } from './segments';
+export {
+  buildPlacementMap,
+  createInitialGameState,
+  createTileInstances,
+  evaluateGameState,
+  getUsedTileIdSet,
+  puzzleGameReducer,
+  type PlacedTileIdMap,
+  type PuzzleGameAction,
+  type PuzzleGameState,
+  type TileInstance,
+} from './gameState';
 export { solvePuzzle, solveStage } from './solver';
 export {
   DEFAULT_TARGET_SUM,
