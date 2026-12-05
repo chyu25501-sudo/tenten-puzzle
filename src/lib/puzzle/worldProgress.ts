@@ -77,3 +77,45 @@ export function isStageUnlockedInWorlds(
   }
   return true;
 }
+
+/** ステージが配置されているワールドIDを解決する */
+export function findWorldIdForStage(
+  stageId: string,
+  worlds: readonly WorldDefinition[],
+  fallbackWorldId?: string,
+): string | null {
+  for (const world of worlds) {
+    if (world.nodes.some((node) => node.stageId === stageId)) {
+      return world.id;
+    }
+  }
+  if (
+    fallbackWorldId &&
+    worlds.some((world) => world.id === fallbackWorldId)
+  ) {
+    return fallbackWorldId;
+  }
+  return worlds[0]?.id ?? null;
+}
+
+/** 指定ワールドを開くためのマップURLを生成する */
+export function buildWorldMapHref(worldId: string | null | undefined): string {
+  if (!worldId) {
+    return '/';
+  }
+  return `/?world=${encodeURIComponent(worldId)}`;
+}
+
+/** クエリ指定のワールドIDから表示対象のワールドを解決する（未一致時は先頭ワールド） */
+export function resolveActiveWorld(
+  worlds: readonly WorldDefinition[],
+  requestedWorldId: string | null | undefined,
+): WorldDefinition | undefined {
+  if (requestedWorldId) {
+    const matched = worlds.find((world) => world.id === requestedWorldId);
+    if (matched) {
+      return matched;
+    }
+  }
+  return worlds[0];
+}

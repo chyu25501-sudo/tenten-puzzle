@@ -33,8 +33,11 @@ export {
 } from './verifyStages';
 export {
   buildWorldEdges,
+  buildWorldMapHref,
+  findWorldIdForStage,
   getStageNodeStatus,
   isStageUnlockedInWorlds,
+  resolveActiveWorld,
   type StageNodeStatus,
   type WorldConnectionEdge,
 } from './worldProgress';

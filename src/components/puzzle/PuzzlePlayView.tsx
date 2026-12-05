@@ -6,7 +6,11 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft, Lock, RotateCcw, Undo2 } from 'lucide-react';
 import { useProgress } from '@/hooks/useProgress';
 import { usePuzzleGame } from '@/hooks/usePuzzleGame';
-import { isStageUnlockedInWorlds } from '@/lib/puzzle/worldProgress';
+import {
+  buildWorldMapHref,
+  findWorldIdForStage,
+  isStageUnlockedInWorlds,
+} from '@/lib/puzzle/worldProgress';
 import type { StageDefinition, WorldDefinition } from '@/types/puzzle';
 import { ClearModal } from './ClearModal';
 import { PuzzleBoard } from './PuzzleBoard';
@@ -36,8 +40,11 @@ export function PuzzlePlayView({ stage, worlds }: PuzzlePlayViewProps) {
   const isAllFilledIncorrect =
     game.validation.allEmptyCellsFilled && !game.validation.isCorrect;
 
+  const parentWorldId = findWorldIdForStage(stage.id, worlds, stage.worldId);
+  const backToMapHref = buildWorldMapHref(parentWorldId);
+
   const handleBackToMap = () => {
-    router.push('/');
+    router.push(backToMapHref);
   };
 
   return (
@@ -74,7 +81,7 @@ export function PuzzlePlayView({ stage, worlds }: PuzzlePlayViewProps) {
         <header className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <Link
-              href="/"
+              href={backToMapHref}
               aria-label="マップへ戻る"
               title="マップへ戻る"
               className="flex h-9 w-9 items-center justify-center rounded-md border border-[#e2dfd5]/14 bg-white/[0.02] text-[#c4cfdf] transition-colors hover:border-[#d6bc84]/50 hover:bg-white/[0.06] hover:text-[#f4efe3] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#d6bc84]"
@@ -102,7 +109,7 @@ export function PuzzlePlayView({ stage, worlds }: PuzzlePlayViewProps) {
               未解放のステージです
             </p>
             <Link
-              href="/"
+              href={backToMapHref}
               className="ivory-tile inline-flex items-center gap-2 rounded-lg border border-[#f5f0e4]/60 px-6 py-2.5 text-sm font-medium tracking-wider transition-transform hover:-translate-y-0.5"
             >
               <span>マップへ戻る</span>

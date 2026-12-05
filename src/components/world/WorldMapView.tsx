@@ -1,12 +1,15 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Check, Lock } from 'lucide-react';
 import { useProgress } from '@/hooks/useProgress';
 import {
   buildWorldEdges,
+  buildWorldMapHref,
   getStageNodeStatus,
+  resolveActiveWorld,
 } from '@/lib/puzzle/worldProgress';
 import type { StageDefinition, WorldDefinition } from '@/types/puzzle';
 
@@ -29,7 +32,9 @@ function getNodeLabelFontClass(label: string): string {
 }
 
 export function WorldMapView({ worlds, stages }: WorldMapViewProps) {
-  const [activeWorldId, setActiveWorldId] = useState(worlds[0]?.id ?? '');
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const requestedWorldId = searchParams.get('world');
   const { clearedStageIds, isLoaded } = useProgress();
 
   const stageById = useMemo(
@@ -38,9 +43,13 @@ export function WorldMapView({ worlds, stages }: WorldMapViewProps) {
   );
 
   const activeWorld = useMemo(
-    () => worlds.find((world) => world.id === activeWorldId) ?? worlds[0],
-    [worlds, activeWorldId],
+    () => resolveActiveWorld(worlds, requestedWorldId),
+    [worlds, requestedWorldId],
   );
+
+  const handleSelectWorld = (worldId: string) => {
+    router.replace(buildWorldMapHref(worldId), { scroll: false });
+  };
 
   const edges = useMemo(
     () =>
@@ -114,7 +123,7 @@ export function WorldMapView({ worlds, stages }: WorldMapViewProps) {
                       type="button"
                       role="tab"
                       aria-selected={isSelected}
-                      onClick={() => setActiveWorldId(world.id)}
+                      onClick={() => handleSelectWorld(world.id)}
                       className={`font-display relative px-3 py-1.5 text-sm tracking-wider transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-[#d6bc84] ${
                         isSelected
                           ? 'text-[#f4efe3]'

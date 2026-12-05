@@ -2,8 +2,11 @@ import { describe, expect, it } from 'vitest';
 import type { WorldDefinition } from '@/types/puzzle';
 import {
   buildWorldEdges,
+  buildWorldMapHref,
+  findWorldIdForStage,
   getStageNodeStatus,
   isStageUnlockedInWorlds,
+  resolveActiveWorld,
 } from './worldProgress';
 
 const SAMPLE_WORLD: WorldDefinition = {
@@ -69,5 +72,25 @@ describe('worldProgress', () => {
     expect(
       isStageUnlockedInWorlds('s2', [SAMPLE_WORLD], new Set(['s1'])),
     ).toBe(true);
+  });
+
+  it('ステージから所属ワールドと戻り先URLを解決し、表示ワールドを選択できる', () => {
+    const secondWorld: WorldDefinition = {
+      id: 'world-2',
+      name: 'ワールド 2',
+      nodes: [{ stageId: 'w2-1', x: 20, y: 50, unlockAfter: ['s4'] }],
+    };
+    const worlds = [SAMPLE_WORLD, secondWorld];
+
+    expect(findWorldIdForStage('w2-1', worlds)).toBe('world-2');
+    expect(findWorldIdForStage('unknown', worlds, 'world-2')).toBe('world-2');
+    expect(findWorldIdForStage('unknown', worlds)).toBe('world-test');
+
+    expect(buildWorldMapHref('world-2')).toBe('/?world=world-2');
+    expect(buildWorldMapHref(null)).toBe('/');
+
+    expect(resolveActiveWorld(worlds, 'world-2')?.id).toBe('world-2');
+    expect(resolveActiveWorld(worlds, 'non-existent')?.id).toBe('world-test');
+    expect(resolveActiveWorld(worlds, null)?.id).toBe('world-test');
   });
 });
