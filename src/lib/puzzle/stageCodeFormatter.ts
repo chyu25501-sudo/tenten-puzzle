@@ -40,7 +40,6 @@ export function formatStageCode(stage: StageDefinition): string {
     `    worldId: '${escapeSingleQuoted(stage.worldId)}',`,
     `    stageNumber: ${stageNumberLiteral},`,
     `    title: '${escapeSingleQuoted(stage.title)}',`,
-    `    targetSum: ${stage.targetSum},`,
     '    grid: [',
     ...gridLines,
     '    ],',

@@ -47,8 +47,6 @@ export interface StageDefinition {
   readonly stageNumber: number | string;
   /** ステージタイトル */
   readonly title: string;
-  /** 各対象ラインの目標合計値（基本は 10） */
-  readonly targetSum: number;
   /** 盤面データ（2次元配列） */
   readonly grid: CellInput[][];
   /** 使用可能な数字タイルリスト */

@@ -24,7 +24,14 @@ export function EditorTileList({
   const [inputValue, setInputValue] = useState('');
   const [inputError, setInputError] = useState<string | null>(null);
 
-  const isCountMatched = tiles.length === emptyCellCount;
+  const isSufficient = tiles.length >= emptyCellCount;
+  const diff = tiles.length - emptyCellCount;
+  const countLabel =
+    diff > 0
+      ? `${tiles.length} / 空きマス ${emptyCellCount}（余剰 ${diff}）`
+      : diff < 0
+        ? `${tiles.length} / 空きマス ${emptyCellCount}（不足 ${-diff}）`
+        : `${tiles.length} / 空きマス ${emptyCellCount}`;
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -50,12 +57,12 @@ export function EditorTileList({
           </h2>
           <span
             className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium tabular-nums ${
-              isCountMatched
+              isSufficient
                 ? 'bg-[#d6bc84]/16 text-[#e8cf95]'
                 : 'bg-[#c48d72]/20 text-[#efb295]'
             }`}
           >
-            {tiles.length} / 空きマス {emptyCellCount}
+            {countLabel}
           </span>
         </div>
 

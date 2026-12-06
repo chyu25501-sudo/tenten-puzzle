@@ -194,3 +194,54 @@ body {
       0 6px 18px rgba(5, 10, 22, 0.4);
   }
 }
+
+/* パラドックス発生時：大きめに赤く光ってから消滅する演出 */
+@keyframes paradox-flash {
+  0% {
+    transform: scale(1);
+    box-shadow:
+      0 0 14px rgba(239, 68, 68, 0.72),
+      inset 0 0 12px rgba(254, 202, 202, 0.35);
+    filter: brightness(1.08);
+    opacity: 1;
+  }
+  42% {
+    transform: scale(1.09);
+    box-shadow:
+      0 0 38px rgba(239, 68, 68, 0.95),
+      0 0 76px rgba(220, 38, 38, 0.58),
+      inset 0 0 24px rgba(254, 226, 226, 0.6);
+    filter: brightness(1.22);
+    opacity: 1;
+  }
+  78% {
+    transform: scale(1.02);
+    box-shadow:
+      0 0 48px rgba(248, 113, 113, 0.8),
+      0 0 92px rgba(220, 38, 38, 0.35);
+    opacity: 0.78;
+  }
+  100% {
+    transform: scale(0.84);
+    box-shadow:
+      0 0 24px rgba(239, 68, 68, 0.4);
+    opacity: 0.12;
+  }
+}
+
+.paradox-cell-flash {
+  background: linear-gradient(160deg, #7f1d1d 0%, #450a0a 100%);
+  border-color: rgba(252, 165, 165, 0.95);
+  color: #fef2f2;
+  z-index: 20;
+  animation: paradox-flash 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* エディタのプレビューでパラドックスが起こるラインのマスを赤い光で囲う */
+.editor-paradox-ring {
+  border-color: rgba(248, 113, 113, 0.95) !important;
+  box-shadow:
+    0 0 0 2px rgba(239, 68, 68, 0.52),
+    0 0 18px rgba(239, 68, 68, 0.58),
+    inset 0 0 10px rgba(248, 113, 113, 0.28) !important;
+}

@@ -39,15 +39,13 @@ export interface LineEvaluation {
 export interface ValidationResult {
   /** クリア条件をすべて満たしているか */
   readonly isCorrect: boolean;
-  /** 判定に用いた目標合計値 */
-  readonly targetSum: number;
   /** 盤面上の空きマスがすべて埋まっているか */
   readonly allEmptyCellsFilled: boolean;
   /** 壁・固定マス・盤面外など不正な位置への配置があるか */
   readonly hasInvalidPlacement: boolean;
-  /** タイルリストを過不足なく使い切っているか */
-  readonly tilesUsedExactly: boolean;
-  /** 抽出されたすべての対象ラインの合計が目標値と一致しているか */
+  /** 配置したタイルがすべてリストの所持枚数以内に収まっているか（余剰タイルは許容） */
+  readonly tilesValid: boolean;
+  /** 抽出されたすべての対象ラインの合計が条件（下2桁が10）を満たしているか */
   readonly allLinesValid: boolean;
   /** 対象ラインごとの詳細評価結果 */
   readonly lineEvaluations: readonly LineEvaluation[];
@@ -55,12 +53,22 @@ export interface ValidationResult {
 
 /** 自動ソルバーのオプション */
 export interface SolveOptions {
-  /** 目標合計値（デフォルト: 10） */
-  readonly targetSum?: number;
   /** 解の探索上限（未指定時は全通りを探索） */
   readonly maxSolutions?: number;
   /** 返却する solutions 配列の最大保持件数（未指定時は見つかった全解を保持） */
   readonly collectSolutionsLimit?: number;
+}
+
+/** 個別解の詳細情報（パラドックス有無と発生ラインの元座標キーを保持） */
+export interface SolutionDetail {
+  /** 初期盤面の座標キー（"row,col"）に対する配置数値マップ */
+  readonly placements: NumericPlacementMap;
+  /** この解でパラドックスが発生するか */
+  readonly usesParadox: boolean;
+  /** パラドックスが発生するラインに含まれる初期盤面の座標キー一覧 */
+  readonly paradoxCellKeys: readonly string[];
+  /** パラドックスにより盤面が全消滅してクリアとなる解か */
+  readonly isVanishClear: boolean;
 }
 
 /** 自動ソルバーの探索結果 */
@@ -73,11 +81,14 @@ export interface SolveResult {
   readonly isUnique: boolean;
   /** 見つかった配置解の一覧 */
   readonly solutions: readonly NumericPlacementMap[];
+  /** 見つかった解ごとの詳細情報一覧 */
+  readonly solutionDetails: readonly SolutionDetail[];
+  /** 見つかった解の中にパラドックスを使う解が含まれるか */
+  readonly hasParadoxSolution: boolean;
+  /** 解が存在し、かつすべての解がパラドックスを必要とするか */
+  readonly requiresParadox: boolean;
   /** maxSolutions に達して探索を途中で打ち切ったか */
   readonly truncated: boolean;
 }
-
-/** デフォルトの目標合計値 */
-export const DEFAULT_TARGET_SUM = 10;
 
 export type { CellInput, SpecialCell, SpecialTile, TileInput };

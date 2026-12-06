@@ -22,7 +22,7 @@ describe('ステージ・ワールドのデータ定義', () => {
       const emptyCellCount = stage.grid
         .flat()
         .filter((cell) => cell === '_').length;
-      expect(stage.tiles.length).toBe(emptyCellCount);
+      expect(stage.tiles.length).toBeGreaterThanOrEqual(emptyCellCount);
     }
   });
 

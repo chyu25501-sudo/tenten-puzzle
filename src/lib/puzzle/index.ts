@@ -10,6 +10,15 @@ export {
   serializeTileKey,
   toCellKey,
 } from './cells';
+export {
+  canTriggerParadox,
+  collapseParadoxBoard,
+  collectSegmentCellKeys,
+  countNonWallCells,
+  findParadoxSegments,
+  type CollapseResult,
+  type TrackedBoardCell,
+} from './paradox';
 export { extractSegments } from './segments';
 export {
   buildPlacementMap,
@@ -17,13 +26,22 @@ export {
   createTileInstances,
   evaluateGameState,
   getUsedTileIdSet,
+  isGameStateCleared,
+  isParadoxVanishCleared,
   puzzleGameReducer,
+  type BoardSnapshot,
   type PlacedTileIdMap,
   type PuzzleGameAction,
   type PuzzleGameState,
   type TileInstance,
 } from './gameState';
 export { solvePuzzle, solveStage } from './solver';
+export {
+  hasValidLineSumInRange,
+  isValidLineSum,
+  TARGET_LAST_TWO_DIGITS,
+  TARGET_MODULO,
+} from './sumRule';
 export { formatStageCode, parseTileNumbersInput } from './stageCodeFormatter';
 export {
   formatUnsolvableStagesMessage,
@@ -48,16 +66,16 @@ export {
   wouldCreateCycle,
   type ToggleEdgeResult,
 } from './worldCodeFormatter';
-export {
-  DEFAULT_TARGET_SUM,
-  type CellCoord,
-  type LineDirection,
-  type LineEvaluation,
-  type LineSegment,
-  type NumericPlacementMap,
-  type SolveOptions,
-  type SolveResult,
-  type TilePlacementMap,
-  type ValidationResult,
+export type {
+  CellCoord,
+  LineDirection,
+  LineEvaluation,
+  LineSegment,
+  NumericPlacementMap,
+  SolutionDetail,
+  SolveOptions,
+  SolveResult,
+  TilePlacementMap,
+  ValidationResult,
 } from './types';
 export { checkSolution, evaluateLines, validateTileUsage } from './validator';

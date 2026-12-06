@@ -12,6 +12,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { isEmptyCell } from '@/lib/puzzle/cells';
+import { canTriggerParadox } from '@/lib/puzzle/paradox';
 import { extractSegments } from '@/lib/puzzle/segments';
 import { solvePuzzle } from '@/lib/puzzle/solver';
 import { formatStageCode } from '@/lib/puzzle/stageCodeFormatter';
@@ -63,7 +64,6 @@ export function StageEditor({ existingStages }: StageEditorProps) {
     String(defaultNextNumber),
   );
   const [title, setTitle] = useState(`ステージ ${defaultNextNumber}`);
-  const [targetSum, setTargetSum] = useState(10);
   const [grid, setGrid] = useState<CellInput[][]>(() => [
     ['.', 4, '.'],
     [2, '_', '_'],
@@ -90,25 +90,36 @@ export function StageEditor({ existingStages }: StageEditorProps) {
     [segments],
   );
 
+  const isParadoxPossible = useMemo(
+    () => canTriggerParadox(grid, tiles),
+    [grid, tiles],
+  );
+
   const solveResult = useMemo(
     () =>
       solvePuzzle(grid, tiles, {
-        targetSum,
         maxSolutions: SOLVER_MAX_SOLUTIONS,
         collectSolutionsLimit: SOLVER_COLLECT_LIMIT,
       }),
-    [grid, tiles, targetSum],
+    [grid, tiles],
   );
 
   const safePreviewIndex =
-    solveResult.solutions.length > 0
-      ? Math.min(previewIndex, solveResult.solutions.length - 1)
+    solveResult.solutionDetails.length > 0
+      ? Math.min(previewIndex, solveResult.solutionDetails.length - 1)
       : 0;
 
-  const activePreviewSolution =
-    showSolutionPreview && solveResult.solutions.length > 0
-      ? solveResult.solutions[safePreviewIndex]
+  const activePreviewDetail =
+    showSolutionPreview && solveResult.solutionDetails.length > 0
+      ? solveResult.solutionDetails[safePreviewIndex]
       : null;
+
+  const activePreviewSolution = activePreviewDetail?.placements ?? null;
+
+  const previewParadoxCellKeySet = useMemo(
+    () => new Set(activePreviewDetail?.paradoxCellKeys ?? []),
+    [activePreviewDetail],
+  );
 
   const parsedStageNumber = useMemo(
     () => parseStageNumberInput(stageNumberInput),
@@ -121,11 +132,10 @@ export function StageEditor({ existingStages }: StageEditorProps) {
       worldId: worldId.trim() || 'world-1',
       stageNumber: parsedStageNumber,
       title: title.trim() || `ステージ ${parsedStageNumber}`,
-      targetSum,
       grid,
       tiles,
     }),
-    [stageId, worldId, parsedStageNumber, title, targetSum, grid, tiles],
+    [stageId, worldId, parsedStageNumber, title, grid, tiles],
   );
 
   const generatedCode = useMemo(
@@ -142,7 +152,6 @@ export function StageEditor({ existingStages }: StageEditorProps) {
     setWorldId(found.worldId);
     setStageNumberInput(String(found.stageNumber));
     setTitle(found.title);
-    setTargetSum(found.targetSum);
     setGrid(cloneGrid(found.grid));
     setTiles(extractNumericTiles(found));
     setPreviewIndex(0);
@@ -153,7 +162,6 @@ export function StageEditor({ existingStages }: StageEditorProps) {
     setWorldId('world-1');
     setStageNumberInput(String(defaultNextNumber));
     setTitle(`ステージ ${defaultNextNumber}`);
-    setTargetSum(10);
     setGrid(createBlankGrid(3, 3));
     setTiles([]);
     setPreviewIndex(0);
@@ -187,7 +195,7 @@ export function StageEditor({ existingStages }: StageEditorProps) {
     }
   };
 
-  const isTileCountMismatch = emptyCellCount !== tiles.length;
+  const isTileCountInsufficient = tiles.length < emptyCellCount;
 
   return (
     <div className="flex flex-col gap-5">
@@ -230,7 +238,7 @@ export function StageEditor({ existingStages }: StageEditorProps) {
             <h2 className="text-xs font-semibold tracking-widest text-[#d8e0ef]">
               ステージ基本情報
             </h2>
-            <div className="mt-3.5 grid grid-cols-2 gap-3 sm:grid-cols-5">
+            <div className="mt-3.5 grid grid-cols-2 gap-3 sm:grid-cols-4">
               <label className="flex flex-col gap-1 text-[11px] text-[#98a8c4]">
                 <span>ID</span>
                 <input
@@ -271,16 +279,6 @@ export function StageEditor({ existingStages }: StageEditorProps) {
                   className="rounded-lg border border-[#e2dfd5]/18 bg-[#091224]/80 px-2.5 py-1.5 text-sm text-[#f0ede4] focus:border-[#d6bc84] focus:outline-none"
                 />
               </label>
-
-              <label className="flex flex-col gap-1 text-[11px] text-[#98a8c4]">
-                <span>目標合計</span>
-                <input
-                  type="number"
-                  value={targetSum}
-                  onChange={(event) => setTargetSum(Number(event.target.value) || 0)}
-                  className="rounded-lg border border-[#e2dfd5]/18 bg-[#091224]/80 px-2.5 py-1.5 text-sm tabular-nums text-[#f0ede4] focus:border-[#d6bc84] focus:outline-none"
-                />
-              </label>
             </div>
           </section>
 
@@ -288,6 +286,7 @@ export function StageEditor({ existingStages }: StageEditorProps) {
             grid={grid}
             activeTool={activeTool}
             previewSolution={activePreviewSolution}
+            previewParadoxCellKeySet={previewParadoxCellKeySet}
             onChangeTool={setActiveTool}
             onResize={handleResizeGrid}
             onUpdateCell={handleUpdateCell}
@@ -310,10 +309,17 @@ export function StageEditor({ existingStages }: StageEditorProps) {
         {/* 右カラム：リアルタイムソルバー結果 & コード出力 */}
         <div className="flex flex-col gap-5 lg:col-span-5">
           <section className="rounded-xl border border-[#e2dfd5]/14 bg-[#0c172d]/80 p-5">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-xs font-semibold tracking-widest text-[#d8e0ef]">
-                リアルタイム解析（自動ソルバー）
-              </h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-xs font-semibold tracking-widest text-[#d8e0ef]">
+                  リアルタイム解析（自動ソルバー）
+                </h2>
+                {isParadoxPossible && (
+                  <span className="rounded-md border border-rose-400/60 bg-rose-500/15 px-2 py-0.5 text-[11px] font-semibold text-rose-200">
+                    パラドックス可能
+                  </span>
+                )}
+              </div>
               {solveResult.solutions.length > 0 && (
                 <button
                   type="button"
@@ -336,15 +342,15 @@ export function StageEditor({ existingStages }: StageEditorProps) {
             </div>
 
             <div className="mt-4 rounded-xl border border-[#e2dfd5]/12 bg-[#091224]/70 p-4">
-              {isTileCountMismatch ? (
+              {isTileCountInsufficient ? (
                 <div className="flex items-center gap-3 text-[#efb295]">
                   <AlertCircle className="h-6 w-6 shrink-0" aria-hidden="true" />
                   <div>
                     <p className="text-sm font-semibold">
-                      空きマス数とタイル数が一致していません
+                      タイル数が空きマス数より不足しています
                     </p>
                     <p className="mt-0.5 text-xs text-[#c7a18f]">
-                      空きマス {emptyCellCount} 個に対してタイルが {tiles.length} 個です
+                      空きマス {emptyCellCount} 個に対してタイルが {tiles.length} 個です（{emptyCellCount - tiles.length} 個不足）
                     </p>
                   </div>
                 </div>
@@ -364,11 +370,21 @@ export function StageEditor({ existingStages }: StageEditorProps) {
                 <div className="flex items-center gap-3 text-[#e8cf95]">
                   <CheckCircle2 className="h-6 w-6 shrink-0" aria-hidden="true" />
                   <div>
-                    <p className="font-display text-xl font-semibold">
-                      唯一解（1 通り）
-                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="font-display text-xl font-semibold">
+                        唯一解（1 通り）
+                      </p>
+                      {(solveResult.requiresParadox ||
+                        activePreviewDetail?.usesParadox) && (
+                        <span className="rounded-md border border-red-400/70 bg-red-500/20 px-2 py-0.5 text-[11px] font-semibold text-red-200 shadow-[0_0_12px_rgba(239,68,68,0.45)]">
+                          パラドックスあり
+                        </span>
+                      )}
+                    </div>
                     <p className="mt-0.5 text-xs text-[#c8bd9f]">
-                      ちょうど 1 通りの解が存在します
+                      {activePreviewDetail?.isVanishClear
+                        ? 'パラドックスによる盤面全消滅クリア解です'
+                        : 'ちょうど 1 通りの解が存在します'}
                     </p>
                   </div>
                 </div>
@@ -376,15 +392,27 @@ export function StageEditor({ existingStages }: StageEditorProps) {
                 <div className="flex items-center gap-3 text-[#b8d4ff]">
                   <Sparkles className="h-6 w-6 shrink-0" aria-hidden="true" />
                   <div>
-                    <p className="font-display text-xl font-semibold">
-                      複数解（
-                      {solveResult.truncated
-                        ? `${SOLVER_MAX_SOLUTIONS} 通り以上`
-                        : `${solveResult.solutionCount} 通り`}
-                      ）
-                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="font-display text-xl font-semibold">
+                        複数解（
+                        {solveResult.truncated
+                          ? `${SOLVER_MAX_SOLUTIONS} 通り以上`
+                          : `${solveResult.solutionCount} 通り`}
+                        ）
+                      </p>
+                      {(solveResult.requiresParadox ||
+                        activePreviewDetail?.usesParadox) && (
+                        <span className="rounded-md border border-red-400/70 bg-red-500/20 px-2 py-0.5 text-[11px] font-semibold text-red-200 shadow-[0_0_12px_rgba(239,68,68,0.45)]">
+                          パラドックスあり
+                        </span>
+                      )}
+                    </div>
                     <p className="mt-0.5 text-xs text-[#95aecf]">
-                      いずれの解でも正解扱いになります
+                      {solveResult.requiresParadox
+                        ? 'すべての解でパラドックスが必要です'
+                        : solveResult.hasParadoxSolution
+                          ? '通常解とパラドックス解の両方が存在します'
+                          : 'いずれの解でも正解扱いになります'}
                     </p>
                   </div>
                 </div>
@@ -411,23 +439,29 @@ export function StageEditor({ existingStages }: StageEditorProps) {
                 </div>
               </dl>
 
-              {solveResult.solutions.length > 1 && showSolutionPreview && (
+              {solveResult.solutionDetails.length > 1 && showSolutionPreview && (
                 <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-[#e2dfd5]/10 pt-3">
                   <span className="mr-1 text-[11px] text-[#8a94a6]">
                     解プレビュー:
                   </span>
-                  {solveResult.solutions.map((_, idx) => (
+                  {solveResult.solutionDetails.map((detail, idx) => (
                     <button
                       key={idx}
                       type="button"
                       onClick={() => setPreviewIndex(idx)}
-                      className={`rounded-md px-2 py-0.5 text-xs tabular-nums ${
+                      className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs tabular-nums ${
                         safePreviewIndex === idx
                           ? 'bg-[#d6bc84]/25 text-[#f0dec0]'
                           : 'bg-white/[0.04] text-[#98a8c4] hover:bg-white/[0.08]'
                       }`}
                     >
-                      解 {idx + 1}
+                      <span>解 {idx + 1}</span>
+                      {detail.usesParadox && (
+                        <span
+                          aria-label="パラドックスあり"
+                          className="h-1.5 w-1.5 rounded-full bg-red-400 shadow-[0_0_6px_rgba(248,113,113,0.9)]"
+                        />
+                      )}
                     </button>
                   ))}
                 </div>

@@ -5,12 +5,15 @@ import {
   createInitialGameState,
   evaluateGameState,
   getUsedTileIdSet,
+  isGameStateCleared,
+  isParadoxVanishCleared,
   puzzleGameReducer,
   type TileInstance,
 } from '@/lib/puzzle/gameState';
 import type { StageDefinition } from '@/types/puzzle';
 
 const CLEAR_MODAL_DELAY_MS = 3000;
+const PARADOX_FLASH_DURATION_MS = 900;
 
 export function usePuzzleGame(initialStage: StageDefinition) {
   const [state, dispatch] = useReducer(
@@ -21,8 +24,12 @@ export function usePuzzleGame(initialStage: StageDefinition) {
 
   const validation = useMemo(() => evaluateGameState(state), [state]);
   const usedTileIds = useMemo(
-    () => getUsedTileIdSet(state.placedTileIds),
-    [state.placedTileIds],
+    () => getUsedTileIdSet(state.placedTileIds, state.consumedTileIds),
+    [state.placedTileIds, state.consumedTileIds],
+  );
+  const paradoxCellKeySet = useMemo(
+    () => new Set(state.pendingParadoxCellKeys),
+    [state.pendingParadoxCellKeys],
   );
   const tileById = useMemo(() => {
     const map = new Map<string, TileInstance>();
@@ -32,12 +39,34 @@ export function usePuzzleGame(initialStage: StageDefinition) {
     return map;
   }, [state.tileInstances]);
 
+  const isParadoxFlashing = state.pendingParadoxCellKeys.length > 0;
+  const isVanishCleared = isParadoxVanishCleared(state);
+  const isCleared = isGameStateCleared(state);
+
   const canUndo = state.history.length > 0;
   const canReset =
-    Object.keys(state.placedTileIds).length > 0 || state.selectedTileId !== null;
-  const isCleared = validation.allEmptyCellsFilled && validation.isCorrect;
+    Object.keys(state.placedTileIds).length > 0 ||
+    state.consumedTileIds.length > 0 ||
+    state.paradoxOccurred ||
+    state.selectedTileId !== null ||
+    isParadoxFlashing;
 
-  // クリア成立後、全マスが光る盤面を約3秒見せてからクリアモーダルを開く
+  // パラドックス発生時：赤く大きく光る演出を再生した後、ラインを消滅・盤面を圧縮する
+  useEffect(() => {
+    if (!isParadoxFlashing) {
+      return;
+    }
+
+    const timerId = window.setTimeout(() => {
+      dispatch({ type: 'RESOLVE_PARADOX' });
+    }, PARADOX_FLASH_DURATION_MS);
+
+    return () => {
+      window.clearTimeout(timerId);
+    };
+  }, [isParadoxFlashing, state.pendingParadoxCellKeys]);
+
+  // クリア成立後、光る盤面（または全消滅余韻）を約3秒見せてからクリアモーダルを開く
   useEffect(() => {
     if (!isCleared || state.isClearModalOpen || state.hasShownClearModal) {
       return;
@@ -90,10 +119,14 @@ export function usePuzzleGame(initialStage: StageDefinition) {
 
   return {
     stage: state.stage,
+    currentGrid: state.currentGrid,
     tileInstances: state.tileInstances,
     placedTileIds: state.placedTileIds,
     selectedTileId: state.selectedTileId,
     isClearModalOpen: state.isClearModalOpen,
+    paradoxCellKeySet,
+    isParadoxFlashing,
+    isVanishCleared,
     validation,
     usedTileIds,
     tileById,

@@ -3,6 +3,9 @@ import type { StageDefinition } from '@/types/puzzle';
 import {
   createInitialGameState,
   evaluateGameState,
+  getUsedTileIdSet,
+  isGameStateCleared,
+  isParadoxVanishCleared,
   puzzleGameReducer,
   toCellKey,
 } from './gameState';
@@ -12,7 +15,6 @@ const SAMPLE_STAGE: StageDefinition = {
   worldId: 'world-1',
   stageNumber: 1,
   title: 'テストステージ',
-  targetSum: 10,
   grid: [
     ['.', 4, '.'],
     [2, '_', '_'],
@@ -26,7 +28,6 @@ const NEGATIVE_STAGE: StageDefinition = {
   worldId: 'world-1',
   stageNumber: 2,
   title: '負の数テスト',
-  targetSum: 10,
   grid: [
     [12, '_', '.'],
     ['.', '_', 15],
@@ -157,7 +158,6 @@ describe('puzzleGameReducer', () => {
       worldId: 'world-1',
       stageNumber: 1,
       title: '重複',
-      targetSum: 10,
       grid: [['_', '_']],
       tiles: [5, 5],
     };
@@ -207,5 +207,117 @@ describe('puzzleGameReducer', () => {
 
     expect(onWall.placedTileIds).toEqual({});
     expect(onFixed.placedTileIds).toEqual({});
+  });
+
+  it('余剰タイルがトレイに残っていても、全空きマスが埋まり正解すればクリアになる', () => {
+    const surplusStage: StageDefinition = {
+      id: 'surplus',
+      worldId: 'world-1',
+      stageNumber: 1,
+      title: '余剰タイル',
+      grid: [[2, '_', 5]],
+      tiles: [1, 3, 9],
+    };
+
+    let state = createInitialGameState(surplusStage);
+    state = puzzleGameReducer(state, {
+      type: 'PLACE_TILE',
+      cellKey: toCellKey(0, 1),
+      tileId: 'tile-1', // 値: 3
+    });
+
+    expect(evaluateGameState(state).allEmptyCellsFilled).toBe(true);
+    expect(evaluateGameState(state).isCorrect).toBe(true);
+
+    state = puzzleGameReducer(state, { type: 'OPEN_CLEAR_MODAL' });
+    expect(state.isClearModalOpen).toBe(true);
+  });
+
+  it('パラドックス発生→消滅・盤面変形→タイル消費（リストに戻らない）→Undo復元の一連が正しく動作する', () => {
+    const paradoxStage: StageDefinition = {
+      id: 'paradox-1',
+      worldId: 'world-1',
+      stageNumber: 'PX',
+      title: 'パラドックス',
+      grid: [
+        [5, '_'],
+        [2, '_'],
+        [5, '_'],
+      ],
+      tiles: [-2, 5, 5],
+    };
+
+    let state = createInitialGameState(paradoxStage);
+
+    // (1, 1) に -2 を置く → 横1 (2 + -2 = 0) でパラドックス発光待ち
+    state = puzzleGameReducer(state, {
+      type: 'PLACE_TILE',
+      cellKey: toCellKey(1, 1),
+      tileId: 'tile-0',
+    });
+    expect(state.pendingParadoxCellKeys).toEqual(['1,0', '1,1']);
+    expect(isGameStateCleared(state)).toBe(false);
+
+    // 演出完了で RESOLVE_PARADOX → 行1消滅、上下結合、tile-0 はリストに戻らず consumed へ
+    state = puzzleGameReducer(state, { type: 'RESOLVE_PARADOX' });
+    expect(state.pendingParadoxCellKeys).toEqual([]);
+    expect(state.paradoxOccurred).toBe(true);
+    expect(state.currentGrid).toEqual([
+      [5, '_'],
+      [5, '_'],
+    ]);
+    expect(state.consumedTileIds).toEqual(['tile-0']);
+    expect(getUsedTileIdSet(state.placedTileIds, state.consumedTileIds).has('tile-0')).toBe(
+      true,
+    );
+
+    // 残りの2マスに 5, 5 を置いてクリア
+    state = puzzleGameReducer(state, {
+      type: 'PLACE_TILE',
+      cellKey: toCellKey(0, 1),
+      tileId: 'tile-1',
+    });
+    state = puzzleGameReducer(state, {
+      type: 'PLACE_TILE',
+      cellKey: toCellKey(1, 1),
+      tileId: 'tile-2',
+    });
+    expect(isGameStateCleared(state)).toBe(true);
+
+    // 3回 Undo するとパラドックス前の元の3行盤面と未使用の tile-0 が完全に復元される
+    state = puzzleGameReducer(state, { type: 'UNDO' });
+    state = puzzleGameReducer(state, { type: 'UNDO' });
+    state = puzzleGameReducer(state, { type: 'UNDO' });
+    expect(state.currentGrid).toEqual(paradoxStage.grid);
+    expect(state.consumedTileIds).toEqual([]);
+    expect(state.placedTileIds).toEqual({});
+    expect(state.paradoxOccurred).toBe(false);
+  });
+
+  it('すべてのラインがパラドックスで消滅して盤面が空になると特殊クリアになる', () => {
+    const vanishStage: StageDefinition = {
+      id: 'vanish-1',
+      worldId: 'world-1',
+      stageNumber: '0',
+      title: '全消滅',
+      grid: [[3, '_']],
+      tiles: [-3],
+    };
+
+    let state = createInitialGameState(vanishStage);
+    state = puzzleGameReducer(state, {
+      type: 'PLACE_TILE',
+      cellKey: toCellKey(0, 1),
+      tileId: 'tile-0',
+    });
+    expect(state.pendingParadoxCellKeys).toEqual(['0,0', '0,1']);
+
+    state = puzzleGameReducer(state, { type: 'RESOLVE_PARADOX' });
+    expect(state.currentGrid).toEqual([]);
+    expect(isParadoxVanishCleared(state)).toBe(true);
+    expect(isGameStateCleared(state)).toBe(true);
+
+    state = puzzleGameReducer(state, { type: 'OPEN_CLEAR_MODAL' });
+    expect(state.isClearModalOpen).toBe(true);
   });
 });

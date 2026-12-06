@@ -8,26 +8,27 @@ import {
   toCellKey,
 } from './cells';
 import { extractSegments } from './segments';
-import {
-  DEFAULT_TARGET_SUM,
-  type LineEvaluation,
-  type TilePlacementMap,
-  type ValidationResult,
+import { isValidLineSum } from './sumRule';
+import type {
+  LineEvaluation,
+  TilePlacementMap,
+  ValidationResult,
 } from './types';
 
 /**
- * 配置されたタイル群が、指定されたタイルリストと過不足なく一致するか判定する（重複枚数を含むマルチセット一致）。
+ * 配置されたタイル群が、指定されたタイルリストの所持枚数以内に収まっているか判定する。
+ * リストの枚数が空きマスより多い場合（タイルが余る場合）も、使った分がすべてリスト内であれば true を返す。
  */
 export function validateTileUsage(
-  expectedTiles: readonly TileInput[],
+  availableTiles: readonly TileInput[],
   placedTiles: readonly TileInput[],
 ): boolean {
-  if (expectedTiles.length !== placedTiles.length) {
+  if (placedTiles.length > availableTiles.length) {
     return false;
   }
 
   const counts = new Map<string, number>();
-  for (const tile of expectedTiles) {
+  for (const tile of availableTiles) {
     const key = serializeTileKey(tile);
     counts.set(key, (counts.get(key) ?? 0) + 1);
   }
@@ -45,7 +46,7 @@ export function validateTileUsage(
     }
   }
 
-  return counts.size === 0;
+  return true;
 }
 
 /**
@@ -54,7 +55,6 @@ export function validateTileUsage(
 export function evaluateLines(
   grid: readonly (readonly CellInput[])[],
   placements: TilePlacementMap,
-  targetSum: number = DEFAULT_TARGET_SUM,
 ): LineEvaluation[] {
   const segments = extractSegments(grid);
 
@@ -84,22 +84,21 @@ export function evaluateLines(
       segment,
       sum,
       isComplete,
-      isValid: isComplete && sum === targetSum,
+      isValid: isComplete && isValidLineSum(sum),
     };
   });
 }
 
 /**
  * パズルの正誤判定を行う。
- * - 壁（'.'）で区切られた長さ2以上の縦・横ラインの算術和がすべて targetSum（デフォルト 10）と一致すること
- * - すべての空きマスが埋まり、不正な位置への配置がないこと
- * - 与えられた数字タイルリストを過不足なく使い切っていること
+ * - 壁（'.'）で区切られた長さ2以上の縦・横ラインの算術和が、すべて下2桁「10」（例: 10, 110, -10, -110）を満たすこと
+ * - 盤面上の空きマスがすべて埋まり、不正な位置への配置がないこと
+ * - 配置したタイルがすべて数字タイルリストの所持枚数以内に収まっていること（全空きマスが埋まったうえでリストが余るのは許容）
  */
 export function checkSolution(
   grid: readonly (readonly CellInput[])[],
   tiles: readonly TileInput[],
   placements: TilePlacementMap,
-  targetSum: number = DEFAULT_TARGET_SUM,
 ): ValidationResult {
   const emptyKeys = new Set<string>();
 
@@ -137,22 +136,21 @@ export function checkSolution(
   }
 
   const allEmptyCellsFilled = filledEmptyCount === emptyKeys.size;
-  const tilesUsedExactly = !hasInvalidPlacement && validateTileUsage(tiles, placedTiles);
-  const lineEvaluations = evaluateLines(grid, placements, targetSum);
+  const tilesValid = !hasInvalidPlacement && validateTileUsage(tiles, placedTiles);
+  const lineEvaluations = evaluateLines(grid, placements);
   const allLinesValid = lineEvaluations.every((line) => line.isValid);
 
   const isCorrect =
     !hasInvalidPlacement &&
     allEmptyCellsFilled &&
-    tilesUsedExactly &&
+    tilesValid &&
     allLinesValid;
 
   return {
     isCorrect,
-    targetSum,
     allEmptyCellsFilled,
     hasInvalidPlacement,
-    tilesUsedExactly,
+    tilesValid,
     allLinesValid,
     lineEvaluations,
   };

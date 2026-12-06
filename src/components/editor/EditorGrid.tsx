@@ -12,6 +12,7 @@ interface EditorGridProps {
   readonly grid: CellInput[][];
   readonly activeTool: EditorTool;
   readonly previewSolution: NumericPlacementMap | null;
+  readonly previewParadoxCellKeySet: ReadonlySet<string>;
   readonly onChangeTool: (tool: EditorTool) => void;
   readonly onResize: (nextRows: number, nextCols: number) => void;
   readonly onUpdateCell: (row: number, col: number, nextCell: CellInput) => void;
@@ -24,6 +25,7 @@ export function EditorGrid({
   grid,
   activeTool,
   previewSolution,
+  previewParadoxCellKeySet,
   onChangeTool,
   onResize,
   onUpdateCell,
@@ -182,6 +184,8 @@ export function EditorGrid({
                 isEmpty && previewSolution !== null
                   ? previewSolution[key]
                   : undefined;
+              const isParadoxPreviewCell =
+                previewSolution !== null && previewParadoxCellKeySet.has(key);
 
               if (activeTool === 'number') {
                 const displayValue =
@@ -197,7 +201,13 @@ export function EditorGrid({
                     type="text"
                     inputMode="numeric"
                     value={displayValue}
-                    placeholder={isWall ? '.' : '_'}
+                    placeholder={
+                      isWall
+                        ? '.'
+                        : previewVal !== undefined
+                          ? String(previewVal)
+                          : '_'
+                    }
                     aria-label={`マス (${rowIndex + 1}行 ${colIndex + 1}列)`}
                     onChange={(event) =>
                       handleNumberInputChange(rowIndex, colIndex, event.target.value)
@@ -208,8 +218,8 @@ export function EditorGrid({
                         ? 'stone-cell border-[#e6e0d2]/30 text-[#f0ece2]'
                         : isWall
                           ? 'border-dashed border-[#e2dfd5]/14 bg-[#091224]/70 text-[#8a94a6] placeholder:text-[#8a94a6]/45'
-                          : 'slot-empty border-[#d5e0f2]/40 text-[#f0ece2] placeholder:text-[#d5e0f2]/45'
-                    }`}
+                          : 'slot-empty border-[#d5e0f2]/40 text-[#f0ece2] placeholder:text-[#e8cf95]/70'
+                    } ${isParadoxPreviewCell ? 'editor-paradox-ring' : ''}`}
                   />
                 );
               }
@@ -226,13 +236,17 @@ export function EditorGrid({
                       : isEmpty
                         ? 'slot-empty border-[#d5e0f2]/40 text-[#e8cf95]'
                         : 'stone-cell border-[#e6e0d2]/28 text-[#f0ece2]'
-                  }`}
+                  } ${isParadoxPreviewCell ? 'editor-paradox-ring' : ''}`}
                 >
                   {isWall ? (
                     <span className="text-xs">.</span>
                   ) : isEmpty ? (
                     previewVal !== undefined ? (
-                      <span className="text-lg font-semibold text-[#e8cf95]">
+                      <span
+                        className={`text-lg font-semibold ${
+                          isParadoxPreviewCell ? 'text-red-200' : 'text-[#e8cf95]'
+                        }`}
+                      >
                         {previewVal}
                       </span>
                     ) : (

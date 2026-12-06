@@ -9,7 +9,6 @@ describe('formatStageCode', () => {
       worldId: 'world-1',
       stageNumber: 3,
       title: 'ステージ 3',
-      targetSum: 10,
       grid: [
         [12, '_', '.'],
         ['.', '_', 15],
@@ -27,7 +26,6 @@ describe('formatStageCode', () => {
         "    worldId: 'world-1',",
         '    stageNumber: 3,',
         "    title: 'ステージ 3',",
-        '    targetSum: 10,',
         '    grid: [',
         "      [12, '_', '.'],",
         "      ['.', '_', 15],",
@@ -45,7 +43,6 @@ describe('formatStageCode', () => {
       worldId: 'world-1',
       stageNumber: 'EX',
       title: "テスト'タイトル",
-      targetSum: 10,
       grid: [[2, '_', 5]],
       tiles: [3],
     };

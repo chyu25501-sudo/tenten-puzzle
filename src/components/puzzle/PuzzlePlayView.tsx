@@ -38,7 +38,10 @@ export function PuzzlePlayView({ stage, worlds }: PuzzlePlayViewProps) {
     isLoaded && !isStageUnlockedInWorlds(stage.id, worlds, clearedStageIds);
 
   const isAllFilledIncorrect =
-    game.validation.allEmptyCellsFilled && !game.validation.isCorrect;
+    !game.isParadoxFlashing &&
+    !game.isVanishCleared &&
+    game.validation.allEmptyCellsFilled &&
+    !game.validation.isCorrect;
 
   const parentWorldId = findWorldIdForStage(stage.id, worlds, stage.worldId);
   const backToMapHref = buildWorldMapHref(parentWorldId);
@@ -119,11 +122,13 @@ export function PuzzlePlayView({ stage, worlds }: PuzzlePlayViewProps) {
           <>
             <main className="my-8 flex flex-1 items-center justify-center">
               <PuzzleBoard
-                grid={game.stage.grid}
+                grid={game.currentGrid}
                 placedTileIds={game.placedTileIds}
                 tileById={game.tileById}
                 selectedTileId={game.selectedTileId}
+                paradoxCellKeySet={game.paradoxCellKeySet}
                 isCleared={game.isCleared}
+                isVanishCleared={game.isVanishCleared}
                 isAllFilledIncorrect={isAllFilledIncorrect}
                 onTapCell={game.tapCell}
                 onDropTrayTile={game.placeTile}
