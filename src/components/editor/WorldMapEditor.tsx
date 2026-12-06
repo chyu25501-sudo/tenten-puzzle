@@ -169,7 +169,9 @@ export function WorldMapEditor({
       setLinkSourceId(targetStageId);
       setSelectedStageId(targetStageId);
       setStatusMessage(
-        `${targetStageId} を接続元に選択しました。接続先を Shift+クリック してください`,
+        isLinkMode
+          ? `${targetStageId} を接続元に選択しました。接続先のノードをクリックしてください`
+          : `${targetStageId} を接続元に選択しました。接続先を Shift+クリック してください`,
       );
       return;
     }
@@ -428,9 +430,10 @@ export function WorldMapEditor({
           {/* 方眼グリッドキャンバス（本番ワールドマップと同一の 2:5 縦長比率） */}
           <div
             ref={canvasRef}
-            onClick={() => {
-              if (linkSourceId !== null) {
+            onClick={(event) => {
+              if (event.target === event.currentTarget && linkSourceId !== null) {
                 setLinkSourceId(null);
+                setStatusMessage(null);
               }
             }}
             className="relative mx-auto mt-4 aspect-[2/5] w-full max-w-[420px] select-none overflow-hidden rounded-xl border border-[#e2dfd5]/20 bg-[#081226]"
@@ -550,6 +553,7 @@ export function WorldMapEditor({
                   key={node.stageId}
                   type="button"
                   style={{ left: `${node.x}%`, top: `${node.y}%` }}
+                  onClick={(event) => event.stopPropagation()}
                   onPointerDown={(event) =>
                     handleNodePointerDown(event, node.stageId)
                   }
