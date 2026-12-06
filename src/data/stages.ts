@@ -18,7 +18,6 @@ export const STAGES: readonly StageDefinition[] = [
     worldId: 'world-1',
     stageNumber: 1,
     title: 'ステージ 1',
-    targetSum: 10,
     grid: [
       ['.', 8, '.', '.'],
       [1, '_', '_', 4],
@@ -31,7 +30,6 @@ export const STAGES: readonly StageDefinition[] = [
     worldId: 'world-1',
     stageNumber: 2,
     title: 'ステージ 2',
-    targetSum: 10,
     grid: [
       ['.', '_', '.'],
       ['_', '_', '.'],
@@ -44,7 +42,6 @@ export const STAGES: readonly StageDefinition[] = [
     worldId: 'world-1',
     stageNumber: 3,
     title: 'ステージ 3',
-    targetSum: 10,
     grid: [
       ['.', '_', '.', 9],
       [3, '_', '_', '_'],
@@ -57,7 +54,6 @@ export const STAGES: readonly StageDefinition[] = [
     worldId: 'world-1',
     stageNumber: 4,
     title: 'ステージ 4',
-    targetSum: 10,
     grid: [
       ['.', '_', '.'],
       ['_', '_', '.'],
@@ -70,7 +66,6 @@ export const STAGES: readonly StageDefinition[] = [
     worldId: 'world-1',
     stageNumber: 5,
     title: 'ステージ 5',
-    targetSum: 10,
     grid: [
       ['_', '_', '_'],
       ['_', 2, '_'],
@@ -83,7 +78,6 @@ export const STAGES: readonly StageDefinition[] = [
     worldId: 'world-1',
     stageNumber: 6,
     title: 'ステージ 6',
-    targetSum: 10,
     grid: [
       ['.', '_', 4, '.'],
       ['.', '_', '.', '.'],
@@ -92,6 +86,17 @@ export const STAGES: readonly StageDefinition[] = [
       ['.', '_', 3, '.'],
     ],
     tiles: [1, 2, 3, 4, 5, 6, 7, 8],
+  },
+  {
+    id: 'w1-7',
+    worldId: 'world-1',
+    stageNumber: 7,
+    title: 'ステージ 7',
+    grid: [
+      ['_', '_', '_', '.', '_', '_', '_'],
+      [4, '.', 6, '_', 4, '.', 7],
+    ],
+    tiles: [0, 0, 1, 3, 4, 6, 6],
   },
 ];
 
