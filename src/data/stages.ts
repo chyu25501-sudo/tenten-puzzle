@@ -17,7 +17,7 @@ export const STAGES: readonly StageDefinition[] = [
     id: 'w1-1',
     worldId: 'world-1',
     stageNumber: 1,
-    title: 'ステージ 1',
+    title: '始点',
     grid: [
       ['.', 8, '.', '.'],
       [1, '_', '_', 4],
@@ -29,7 +29,7 @@ export const STAGES: readonly StageDefinition[] = [
     id: 'w1-2',
     worldId: 'world-1',
     stageNumber: 2,
-    title: 'ステージ 2',
+    title: '五分',
     grid: [
       ['.', '_', '.'],
       ['_', '_', '.'],
@@ -41,7 +41,7 @@ export const STAGES: readonly StageDefinition[] = [
     id: 'w1-3',
     worldId: 'world-1',
     stageNumber: 3,
-    title: 'ステージ 3',
+    title: '関鍵',
     grid: [
       ['.', '_', '.', 9],
       [3, '_', '_', '_'],
@@ -53,7 +53,7 @@ export const STAGES: readonly StageDefinition[] = [
     id: 'w1-4',
     worldId: 'world-1',
     stageNumber: 4,
-    title: 'ステージ 4',
+    title: '空白',
     grid: [
       ['.', '_', '.'],
       ['_', '_', '.'],
@@ -65,7 +65,7 @@ export const STAGES: readonly StageDefinition[] = [
     id: 'w1-5',
     worldId: 'world-1',
     stageNumber: 5,
-    title: 'ステージ 5',
+    title: '欠片',
     grid: [
       ['_', '_', '_'],
       ['_', 2, '_'],
@@ -77,7 +77,7 @@ export const STAGES: readonly StageDefinition[] = [
     id: 'w1-6',
     worldId: 'world-1',
     stageNumber: 6,
-    title: 'ステージ 6',
+    title: '蛇行',
     grid: [
       ['.', '_', 4, '.'],
       ['.', '_', '.', '.'],
@@ -91,7 +91,7 @@ export const STAGES: readonly StageDefinition[] = [
     id: 'w1-7',
     worldId: 'world-1',
     stageNumber: 7,
-    title: 'ステージ 7',
+    title: '零雨',
     grid: [
       ['_', '_', '_', '.', '_', '_', '_'],
       [4, '.', 6, '_', 4, '.', 7],
