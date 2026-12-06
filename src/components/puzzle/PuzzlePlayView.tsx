@@ -14,6 +14,7 @@ import {
 import type { StageDefinition, WorldDefinition } from '@/types/puzzle';
 import { ClearModal } from './ClearModal';
 import { PuzzleBoard } from './PuzzleBoard';
+import { StageTitleOverlay } from './StageTitleOverlay';
 import { TileTray } from './TileTray';
 
 interface PuzzlePlayViewProps {
@@ -45,6 +46,7 @@ export function PuzzlePlayView({ stage, worlds }: PuzzlePlayViewProps) {
 
   const parentWorldId = findWorldIdForStage(stage.id, worlds, stage.worldId);
   const backToMapHref = buildWorldMapHref(parentWorldId);
+  const formattedStageHeading = `${game.stage.id}:${game.stage.title}`;
 
   const handleBackToMap = () => {
     router.push(backToMapHref);
@@ -97,7 +99,7 @@ export function PuzzlePlayView({ stage, worlds }: PuzzlePlayViewProps) {
                 TENTEN PUZZLE
               </p>
               <h1 className="font-display mt-0.5 text-xl font-normal tracking-[0.14em] text-[#f0ede4] sm:text-2xl">
-                {game.stage.title}
+                {formattedStageHeading}
               </h1>
             </div>
           </div>
@@ -172,9 +174,17 @@ export function PuzzlePlayView({ stage, worlds }: PuzzlePlayViewProps) {
           </>
         )}
 
+        {!isLockedStage && (
+          <StageTitleOverlay
+            key={game.stage.id}
+            stageId={game.stage.id}
+            title={game.stage.title}
+          />
+        )}
+
         <ClearModal
           isOpen={game.isClearModalOpen}
-          stageLabel={game.stage.title}
+          stageLabel={formattedStageHeading}
           onBackToMap={handleBackToMap}
           onReplay={game.reset}
           onClose={game.closeClearModal}

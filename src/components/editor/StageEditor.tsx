@@ -63,7 +63,7 @@ export function StageEditor({ existingStages }: StageEditorProps) {
   const [stageNumberInput, setStageNumberInput] = useState(
     String(defaultNextNumber),
   );
-  const [title, setTitle] = useState(`ステージ ${defaultNextNumber}`);
+  const [title, setTitle] = useState('');
   const [grid, setGrid] = useState<CellInput[][]>(() => [
     ['.', 4, '.'],
     [2, '_', '_'],
@@ -131,7 +131,7 @@ export function StageEditor({ existingStages }: StageEditorProps) {
       id: stageId.trim() || 'w1-new',
       worldId: worldId.trim() || 'world-1',
       stageNumber: parsedStageNumber,
-      title: title.trim() || `ステージ ${parsedStageNumber}`,
+      title: title.trim() || '無題',
       grid,
       tiles,
     }),
@@ -161,7 +161,7 @@ export function StageEditor({ existingStages }: StageEditorProps) {
     setStageId(`w1-${defaultNextNumber}`);
     setWorldId('world-1');
     setStageNumberInput(String(defaultNextNumber));
-    setTitle(`ステージ ${defaultNextNumber}`);
+    setTitle('');
     setGrid(createBlankGrid(3, 3));
     setTiles([]);
     setPreviewIndex(0);
@@ -216,7 +216,7 @@ export function StageEditor({ existingStages }: StageEditorProps) {
           </option>
           {existingStages.map((stage) => (
             <option key={stage.id} value={stage.id}>
-              {stage.id} : {stage.title}
+              {stage.id}:{stage.title}
             </option>
           ))}
         </select>
@@ -275,8 +275,9 @@ export function StageEditor({ existingStages }: StageEditorProps) {
                 <input
                   type="text"
                   value={title}
+                  placeholder="例: 始点"
                   onChange={(event) => setTitle(event.target.value)}
-                  className="rounded-lg border border-[#e2dfd5]/18 bg-[#091224]/80 px-2.5 py-1.5 text-sm text-[#f0ede4] focus:border-[#d6bc84] focus:outline-none"
+                  className="rounded-lg border border-[#e2dfd5]/18 bg-[#091224]/80 px-2.5 py-1.5 text-sm text-[#f0ede4] placeholder:text-[#7f8fa8] focus:border-[#d6bc84] focus:outline-none"
                 />
               </label>
             </div>

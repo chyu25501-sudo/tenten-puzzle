@@ -42,10 +42,15 @@ export function PuzzleBoard({
   const [dragOverKey, setDragOverKey] = useState<string | null>(null);
   const rowCount = grid.length;
   const colCount = grid.reduce((max, row) => Math.max(max, row.length), 0);
-  const isCompactBoard = Math.max(rowCount, colCount) >= 5;
-  const cellSizeClass = isCompactBoard
-    ? 'h-13 w-13 sm:h-16 sm:w-16'
-    : 'h-16 w-16 sm:h-[4.75rem] sm:w-[4.75rem]';
+  const maxDim = Math.max(rowCount, colCount);
+  const cellSizeClass =
+    colCount >= 7
+      ? 'h-10 w-10 sm:h-14 sm:w-14'
+      : maxDim >= 5
+        ? 'h-12 w-12 sm:h-16 sm:w-16'
+        : 'h-16 w-16 sm:h-[4.75rem] sm:w-[4.75rem]';
+  const gridGapClass =
+    colCount >= 7 ? 'gap-1.5 sm:gap-2.5' : 'gap-3 sm:gap-3.5';
 
   const handleDragOver = (event: DragEvent<HTMLButtonElement>, cellKey: string) => {
     event.preventDefault();
@@ -153,7 +158,7 @@ export function PuzzleBoard({
         </div>
       ) : (
         <div
-          className="grid gap-3 sm:gap-3.5"
+          className={`grid ${gridGapClass}`}
           style={{
             gridTemplateColumns: `repeat(${colCount}, minmax(0, 1fr))`,
           }}
